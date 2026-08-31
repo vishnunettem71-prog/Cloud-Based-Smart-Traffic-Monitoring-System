@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud-Based Smart Traffic Monitoring</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+    color:#1e293b;
+    transition:.3s;
+}
+
+body.dark{
+    background:#0f172a;
+    color:#e2e8f0;
+}
+
+header{
+    background:linear-gradient(135deg,#0f172a,#1d4ed8);
+    color:white;
+    padding:25px;
+    text-align:center;
+}
+
+header h1{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+header p{
+    opacity:.9;
+}
+
+nav{
+    background:white;
+    padding:12px;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    box-shadow:0 2px 10px #0002;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.dark nav{
+    background:#1e293b;
+}
+
+nav button{
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    background:#e0e7ff;
+    color:#3730a3;
+    font-weight:bold;
+}
+
+nav button:hover{
+    background:#2563eb;
+    color:white;
+}
+
+.container{
+    max-width:1200px;
+    margin:25px auto;
+    padding:0 18px;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:15px;
+    box-shadow:0 4px 15px #0001;
+    text-align:center;
+}
+
+.dark .card,
+.dark .box,
+.dark .junction{
+    background:#1e293b;
+    color:#e2e8f0;
+}
+
+.card .icon{
+    font-size:35px;
+}
+
+.card h2{
+    color:#2563eb;
+    margin:8px 0;
+}
+
+.box{
+    background:white;
+    padding:22px;
+    border-radius:15px;
+    margin-bottom:22px;
+    box-shadow:0 4px 15px #0001;
+}
+
+.box h2{
+    color:#1d4ed8;
+    margin-bottom:15px;
+}
+
+.dark .box h2{
+    color:#60a5fa;
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+.junction-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.junction{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 4px 15px #0001;
+}
+
+.junction h3{
+    margin-bottom:12px;
+}
+
+.traffic-number{
+    font-size:32px;
+    font-weight:bold;
+    color:#2563eb;
+}
+
+.status{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:20px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.low{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.medium{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.high{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.signal{
+    display:flex;
+    gap:8px;
+    margin-top:15px;
+}
+
+.light{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:#cbd5e1;
+}
+
+.red.active{
+    background:#ef4444;
+    box-shadow:0 0 10px #ef4444;
+}
+
+.yellow.active{
+    background:#eab308;
+    box-shadow:0 0 10px #eab308;
+}
+
+.green.active{
+    background:#22c55e;
+    box-shadow:0 0 10px #22c55e;
+}
+
+.progress{
+    height:12px;
+    background:#e2e8f0;
+    border-radius:10px;
+    overflow:hidden;
+    margin:10px 0;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    transition:.5s;
+    background:#2563eb;
+}
+
+.btn{
+    border:none;
+    background:#2563eb;
+    color:white;
+    padding:11px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:5px;
+}
+
+.btn:hover{
+    background:#1d4ed8;
+}
+
+.btn.green{
+    background:#059669;
+}
+
+.btn.red{
+    background:#dc2626;
+}
+
+.btn.orange{
+    background:#d97706;
+}
+
+.search{
+    width:100%;
+    padding:12px;
+    border:2px solid #cbd5e1;
+    border-radius:8px;
+    margin-bottom:20px;
+}
+
+.alert{
+    padding:14px;
+    margin:10px 0;
+    border-radius:8px;
+    background:#fee2e2;
+    border-left:5px solid #dc2626;
+}
+
+.info{
+    padding:14px;
+    margin:10px 0;
+    border-radius:8px;
+    background:#dbeafe;
+    border-left:5px solid #2563eb;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #cbd5e1;
+    text-align:left;
+}
+
+th{
+    background:#eff6ff;
+}
+
+.dark th{
+    background:#334155;
+}
+
+footer{
+    background:#0f172a;
+    color:white;
+    padding:25px;
+    text-align:center;
+    margin-top:40px;
+}
+
+.cloud-status{
+    display:inline-block;
+    padding:7px 13px;
+    border-radius:20px;
+    background:#dcfce7;
+    color:#15803d;
+    font-weight:bold;
+}
+
+.map{
+    height:350px;
+    border-radius:15px;
+    background:
+    linear-gradient(90deg,transparent 47%,#475569 48%,#475569 52%,transparent 53%),
+    linear-gradient(0deg,transparent 45%,#475569 46%,#475569 54%,transparent 55%),
+    #94a3b8;
+    position:relative;
+    overflow:hidden;
+}
+
+.road-label{
+    position:absolute;
+    background:#fff;
+    padding:6px 10px;
+    border-radius:6px;
+    font-size:12px;
+}
+
+.point{
+    position:absolute;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    border:4px solid white;
+    box-shadow:0 0 10px #0008;
+    cursor:pointer;
+}
+
+.point.green{
+    background:#22c55e;
+}
+
+.point.yellow{
+    background:#eab308;
+}
+
+.point.red{
+    background:#ef4444;
+}
+
+#notification{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    background:#111827;
+    color:white;
+    padding:15px 20px;
+    border-radius:10px;
+    display:none;
+    z-index:100;
+}
+
+@media(max-width:900px){
+    .cards{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .junction-grid{
+        grid-template-columns:1fr;
+    }
+
+    .dashboard-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:550px){
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+    header h1{
+        font-size:22px;
+    }
+
+    nav button{
+        font-size:12px;
+        padding:9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🚦 Cloud-Based Smart Traffic Monitoring</h1>
+    <p>Real-Time Traffic Analysis • Smart Signals • Cloud Monitoring</p>
+</header>
+
+<nav>
+    <button onclick="showPage('dashboard')">🏠 Dashboard</button>
+    <button onclick="showPage('junctions')">🚦 Junctions</button>
+    <button onclick="showPage('map')">🗺️ Traffic Map</button>
+    <button onclick="showPage('alerts')">🚨 Alerts</button>
+    <button onclick="showPage('reports')">📊 Reports</button>
+    <button onclick="toggleDark()">🌙 Theme</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+<div class="cards">
+
+<div class="card">
+    <div class="icon">🚗</div>
+    <h2 id="vehicles">0</h2>
+    <p>Vehicles Detected</p>
+</div>
+
+<div class="card">
+    <div class="icon">🚦</div>
+    <h2 id="activeJunctions">6</h2>
+    <p>Active Junctions</p>
+</div>
+
+<div class="card">
+    <div class="icon">⚠️</div>
+    <h2 id="alertsCount">0</h2>
+    <p>Active Alerts</p>
+</div>
+
+<div class="card">
+    <div class="icon">☁️</div>
+    <h2>ONLINE</h2>
+    <p>Cloud Status</p>
+</div>
+
+</div>
+
+<div class="box">
+
+<h2>☁️ Cloud Connection</h2>
+
+<p>
+System is connected to the simulated cloud monitoring service.
+Traffic data is continuously synchronized and stored locally for this demo.
+</p>
+
+<br>
+
+<span class="cloud-status">
+🟢 Cloud Connected
+</span>
+
+<p style="margin-top:15px">
+Last synchronization:
+<b id="syncTime">--</b>
+</p>
+
+</div>
+
+<div class="dashboard-grid">
+
+<div class="box">
+
+<h2>📈 Live Traffic Density</h2>
+
+<p>Current city traffic load</p>
+
+<div class="progress">
+    <div id="densityBar" class="progress-bar"></div>
+</div>
+
+<h3 id="densityText">0%</h3>
+
+</div>
+
+<div class="box">
+
+<h2>🕐 System Time</h2>
+
+<h1 id="clock">00:00:00</h1>
+
+<p style="margin-top:10px">
+Monitoring system is active.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- JUNCTIONS -->
+
+<section id="junctions" class="page">
+
+<div class="box">
+
+<h2>🚦 Traffic Junction Monitoring</h2>
+
+<input
+class="search"
+id="search"
+placeholder="🔍 Search junction..."
+onkeyup="searchJunction()">
+
+<div id="junctionContainer" class="junction-grid"></div>
+
+</div>
+
+</section>
+
+
+<!-- MAP -->
+
+<section id="map" class="page">
+
+<div class="box">
+
+<h2>🗺️ Smart City Traffic Map</h2>
+
+<div class="map">
+
+<div class="road-label" style="top:20px;left:45%">
+Main Road
+</div>
+
+<div class="road-label" style="left:10%;top:47%">
+North Avenue
+</div>
+
+<div id="point1" class="point green" style="left:25%;top:30%"></div>
+
+<div id="point2" class="point yellow" style="left:70%;top:30%"></div>
+
+<div id="point3" class="point red" style="left:25%;top:70%"></div>
+
+<div id="point4" class="point green" style="left:70%;top:70%"></div>
+
+</div>
+
+<br>
+
+<div class="info">
+📍 Green = Low Traffic &nbsp;&nbsp;
+🟡 Yellow = Medium Traffic &nbsp;&nbsp;
+🔴 Red = Heavy Traffic
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ALERTS -->
+
+<section id="alerts" class="page">
+
+<div class="box">
+
+<h2>🚨 Traffic Alerts</h2>
+
+<div id="alertsContainer"></div>
+
+<button class="btn red" onclick="clearAlerts()">
+Clear Alerts
+</button>
+
+</div>
+
+</section>
+
+
+<!-- REPORTS -->
+
+<section id="reports" class="page">
+
+<div class="box">
+
+<h2>📊 Traffic Reports</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Time</th>
+<th>Vehicles</th>
+<th>Density</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="reportTable"></tbody>
+
+</table>
+
+<br>
+
+<button class="btn green" onclick="exportReport()">
+📥 Export Report
+</button>
+
+<button class="btn red" onclick="clearReports()">
+🗑️ Clear Reports
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+
+<div id="notification"></div>
+
+
+<footer>
+
+<p>
+© 2026 Cloud-Based Smart Traffic Monitoring System
+</p>
+
+<p style="margin-top:8px">
+Web Technology + Cloud Computing + IoT + Smart City
+</p>
+
+</footer>
+
+
+<script>
+
+let junctions = [
+
+{
+name:"Central Junction",
+vehicles:120,
+status:"High",
+signal:"red"
+},
+
+{
+name:"Airport Road",
+vehicles:65,
+status:"Medium",
+signal:"yellow"
+},
+
+{
+name:"College Road",
+vehicles:35,
+status:"Low",
+signal:"green"
+},
+
+{
+name:"Market Junction",
+vehicles:95,
+status:"High",
+signal:"red"
+},
+
+{
+name:"Railway Station",
+vehicles:55,
+status:"Medium",
+signal:"yellow"
+},
+
+{
+name:"Tech Park Road",
+vehicles:30,
+status:"Low",
+signal:"green"
+}
+
+];
+
+
+let alerts =
+JSON.parse(localStorage.getItem("trafficAlerts")) || [];
+
+let reports =
+JSON.parse(localStorage.getItem("trafficReports")) || [];
+
+
+function showPage(page){
+
+document
+.querySelectorAll(".page")
+.forEach(p=>p.classList.remove("active"));
+
+document
+.getElementById(page)
+.classList.add("active");
+
+if(page==="junctions"){
+renderJunctions();
+}
+
+if(page==="alerts"){
+renderAlerts();
+}
+
+if(page==="reports"){
+renderReports();
+}
+
+}
+
+
+function renderJunctions(){
+
+let container =
+document.getElementById("junctionContainer");
+
+container.innerHTML="";
+
+junctions.forEach((j,index)=>{
+
+let statusClass =
+j.status.toLowerCase();
+
+container.innerHTML += `
+
+<div class="junction">
+
+<h3>📍 ${j.name}</h3>
+
+<p>Vehicles Detected</p>
+
+<div class="traffic-number">
+${j.vehicles}
+</div>
+
+<span class="status ${statusClass}">
+${j.status} Traffic
+</span>
+
+<p style="margin-top:12px">
+Signal Status:
+<b>${j.signal.toUpperCase()}</b>
+</p>
+
+<div class="signal">
+
+<div class="light red ${j.signal==="red"?"active":""}"></div>
+
+<div class="light yellow ${j.signal==="yellow"?"active":""}"></div>
+
+<div class="light green ${j.signal==="green"?"active":""}"></div>
+
+</div>
+
+<p class="small" style="margin-top:12px">
+Junction ID: J-${index+101}
+</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function searchJunction(){
+
+let text =
+document.getElementById("search").value.toLowerCase();
+
+document
+.querySelectorAll(".junction")
+.forEach(card=>{
+
+card.style.display =
+card.innerText.toLowerCase().includes(text)
+? "block"
+: "none";
+
+});
+
+}
+
+
+function updateTraffic(){
+
+let total=0;
+
+junctions.forEach(j=>{
+
+let change =
+Math.floor(Math.random()*21)-10;
+
+j.vehicles += change;
+
+if(j.vehicles<10)
+j.vehicles=10;
+
+if(j.vehicles<50){
+
+j.status="Low";
+j.signal="green";
+
+}
+
+else if(j.vehicles<90){
+
+j.status="Medium";
+j.signal="yellow";
+
+}
+
+else{
+
+j.status="High";
+j.signal="red";
+
+}
+
+total += j.vehicles;
+
+});
+
+
+let density =
+Math.min(100,Math.round(total/6));
+
+document.getElementById("vehicles")
+.innerText=total;
+
+document.getElementById("densityBar")
+.style.width=density+"%";
+
+document.getElementById("densityText")
+.innerText=density+"%";
+
+document.getElementById("syncTime")
+.innerText=new Date().toLocaleTimeString();
+
+
+if(density>75){
+
+createAlert(
+"Heavy traffic detected across multiple junctions."
+);
+
+}
+
+saveReport(total,density);
+
+renderJunctions();
+
+}
+
+
+function createAlert(message){
+
+let alertObj={
+
+message:message,
+
+time:new Date().toLocaleString()
+
+};
+
+alerts.unshift(alertObj);
+
+alerts=alerts.slice(0,20);
+
+localStorage.setItem(
+"trafficAlerts",
+JSON.stringify(alerts)
+);
+
+document.getElementById("alertsCount")
+.innerText=alerts.length;
+
+showNotification("🚨 "+message);
+
+renderAlerts();
+
+}
+
+
+function renderAlerts(){
+
+let container =
+document.getElementById("alertsContainer");
+
+if(alerts.length===0){
+
+container.innerHTML=
+"<div class='info'>No active traffic alerts.</div>";
+
+return;
+
+}
+
+container.innerHTML="";
+
+alerts.forEach(a=>{
+
+container.innerHTML += `
+
+<div class="alert">
+
+<b>🚨 Traffic Alert</b>
+
+<p style="margin-top:6px">
+${escapeHTML(a.message)}
+</p>
+
+<p style="font-size:12px;margin-top:6px">
+${escapeHTML(a.time)}
+</p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("alertsCount")
+.innerText=alerts.length;
+
+}
+
+
+function clearAlerts(){
+
+alerts=[];
+
+localStorage.removeItem("trafficAlerts");
+
+renderAlerts();
+
+document.getElementById("alertsCount")
+.innerText=0;
+
+}
+
+
+function saveReport(total,density){
+
+let status;
+
+if(density<50)
+status="Low";
+
+else if(density<75)
+status="Medium";
+
+else
+status="High";
+
+
+reports.unshift({
+
+time:new Date().toLocaleString(),
+
+vehicles:total,
+
+density:density,
+
+status:status
+
+});
+
+
+reports=reports.slice(0,50);
+
+localStorage.setItem(
+"trafficReports",
+JSON.stringify(reports)
+);
+
+}
+
+
+function renderReports(){
+
+let table =
+document.getElementById("reportTable");
+
+table.innerHTML="";
+
+reports.forEach(r=>{
+
+table.innerHTML += `
+
+<tr>
+
+<td>${escapeHTML(r.time)}</td>
+
+<td>${r.vehicles}</td>
+
+<td>${r.density}%</td>
+
+<td>
+<span class="status ${r.status.toLowerCase()}">
+${r.status}
+</span>
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+
+function clearReports(){
+
+if(confirm("Delete all traffic reports?")){
+
+reports=[];
+
+localStorage.removeItem("trafficReports");
+
+renderReports();
+
+}
+
+}
+
+
+function exportReport(){
+
+if(reports.length===0){
+
+alert("No reports available.");
+
+return;
+
+}
+
+let text =
+"SMART TRAFFIC MONITORING REPORT\n\n";
+
+reports.forEach(r=>{
+
+text +=
+`Time: ${r.time}
+Vehicles: ${r.vehicles}
+Density: ${r.density}%
+Status: ${r.status}
+
+`;
+
+});
+
+let blob =
+new Blob([text],{type:"text/plain"});
+
+let url =
+URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+
+a.download="traffic-report.txt";
+
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+localStorage.setItem(
+"darkMode",
+document.body.classList.contains("dark")
+);
+
+}
+
+
+function showNotification(message){
+
+let n =
+document.getElementById("notification");
+
+n.innerText=message;
+
+n.style.display="block";
+
+setTimeout(()=>{
+
+n.style.display="none";
+
+},3500);
+
+}
+
+
+function updateClock(){
+
+document.getElementById("clock")
+.innerText =
+new Date().toLocaleTimeString();
+
+}
+
+
+function escapeHTML(text){
+
+return String(text)
+
+.replace(/&/g,"&amp;")
+
+.replace(/</g,"&lt;")
+
+.replace(/>/g,"&gt;")
+
+.replace(/"/g,"&quot;")
+
+.replace(/'/g,"&#039;");
+
+}
+
+
+if(localStorage.getItem("darkMode")==="true"){
+
+document.body.classList.add("dark");
+
+}
+
+
+renderJunctions();
+
+renderAlerts();
+
+renderReports();
+
+updateTraffic();
+
+setInterval(updateTraffic,5000);
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+</script>
+
+</body>
+</html>
